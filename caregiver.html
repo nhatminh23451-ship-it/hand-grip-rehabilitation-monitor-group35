@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lịch sử tập lực tay</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#eaf3f8;color:#173047;margin:0;padding:16px}
+main{max-width:800px;margin:20px auto;background:white;border-radius:18px;padding:24px;
+ box-shadow:0 10px 32px #17304720}
+h1{margin:0 0 8px;font-size:27px}h2{font-size:20px;margin:26px 0 8px}
+p{line-height:1.5}small{color:#587083}
+input{width:100%;padding:11px;margin:5px 0 12px;border:1px solid #a9c2d2;border-radius:8px;font-size:16px}
+label{display:block}button{border:0;border-radius:8px;background:#1367a8;color:white;
+ padding:11px 16px;font-size:16px;cursor:pointer}
+button.phu{background:#607789}
+#noiDung,#dangXuat{display:none}
+.ngay{padding:16px 0;border-top:1px solid #d9e6ee}
+.ngay h2{margin:0 0 6px;color:#265689}
+.buoi{padding:8px 0;border-bottom:1px solid #edf2f5}
+.so{font-size:24px;font-weight:bold;color:#1367a8}
+#trangThai{min-height:24px;color:#587083}
+</style>
+</head>
+<body>
+<main>
+ <h1>Lịch sử tập lực tay</h1>
+ <p><small>Những con số dưới đây là mức tập tương đối, chưa phải lực N hoặc kg.</small></p>
+ <p id="trangThai">Đang tải...</p>
+ <section id="dangNhap">
+  <label for="email">Email tài khoản gia đình</label><input id="email" type="email" autocomplete="username">
+  <label for="matKhau">Mật khẩu ứng dụng</label><input id="matKhau" type="password" autocomplete="current-password">
+  <button id="nutDangNhap">Đăng nhập</button>
+  <button id="nutTaoTaiKhoan" class="phu">Tạo tài khoản gia đình</button>
+  <p><small>Lần đầu: nhập email và mật khẩu riêng cho ứng dụng, rồi bấm Tạo tài khoản gia đình. Dùng cùng tài khoản này trên trang tập và điện thoại người nhà.</small></p>
+ </section>
+ <button id="dangXuat" class="phu">Đăng xuất</button>
+ <section id="noiDung">
+  <p id="tongQuan"></p>
+  <div id="danhSach"></div>
+ </section>
+</main>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from
+ 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+import { getDatabase, ref, onValue } from
+ 'https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js';
+import { firebaseConfig } from './firebase-config.js';
+
+const $=id=>document.getElementById(id);
+let boNghe=null;
+if(!firebaseConfig.apiKey||!firebaseConfig.databaseURL||!firebaseConfig.projectId){
+ $('trangThai').textContent='Trang chưa được cấu hình Firebase.';
+ $('dangNhap').style.display='none';
+}else{
+ const app=initializeApp(firebaseConfig);
+ const auth=getAuth(app),db=getDatabase(app);
+ $('nutTaoTaiKhoan').addEventListener('click',async()=>{
+  const email=$('email').value.trim(),pass=$('matKhau').value;
+  if(!email||pass.length<12){$('trangThai').textContent='Nhập email và mật khẩu ứng dụng ít nhất 12 ký tự.';return}
+  $('nutTaoTaiKhoan').disabled=true;
+  try{
+   await createUserWithEmailAndPassword(auth,email,pass);
+   $('matKhau').value='';
+  }catch(e){
+   $('trangThai').textContent=e.code==='auth/email-already-in-use'?
+    'Email đã có tài khoản. Hãy bấm Đăng nhập.':'Không tạo được tài khoản. Kiểm tra email, mật khẩu và kết nối mạng.';
+  }finally{$('nutTaoTaiKhoan').disabled=false}
+ });
+ $('nutDangNhap').addEventListener('click',async()=>{
+  try{
+   await signInWithEmailAndPassword(auth,$('email').value.trim(),$('matKhau').value);
+   $('matKhau').value='';
+  }catch(e){$('trangThai').textContent='Đăng nhập thất bại. Kiểm tra tài khoản và mật khẩu ứng dụng.'}
+ });
+ $('dangXuat').addEventListener('click',()=>signOut(auth));
+ onAuthStateChanged(auth,u=>{
+  if(boNghe){boNghe();boNghe=null}
+  $('dangNhap').style.display=u?'none':'block';
+  $('dangXuat').style.display=u?'block':'none';
+  $('noiDung').style.display=u?'block':'none';
+  if(!u){$('trangThai').textContent='Đăng nhập để xem lịch sử.';return}
+  $('trangThai').textContent='Đang cập nhật lịch sử...';
+  boNghe=onValue(ref(db,'users/'+u.uid+'/sessions'),snapshot=>{
+   const raw=snapshot.val()||{};
+   const data=Object.values(raw).filter(x=>x&&typeof x==='object')
+    .sort((a,b)=>Number(b.startedAt||0)-Number(a.startedAt||0));
+   veLichSu(data);
+   $('trangThai').textContent='Đã cập nhật từ dữ liệu trên mạng.';
+  },()=>{$('trangThai').textContent='Không đọc được lịch sử. Kiểm tra quyền truy cập dữ liệu.'});
+ });
+}
+function veLichSu(data){
+ const box=$('danhSach');box.replaceChildren();
+ const soBuoiXong=data.filter(x=>x.tinhTrang==='Hoàn thành').length;
+ const soLan=data.reduce((s,x)=>s+Number(x.soLan||0),0);
+ $('tongQuan').textContent=data.length+' buổi đã ghi · '+soBuoiXong+
+  ' buổi hoàn thành · '+soLan+' lần bóp–nhả đã ghi';
+ if(!data.length){let p=document.createElement('p');p.textContent='Chưa có dữ liệu đồng bộ.';box.appendChild(p);return}
+ let ngayCu='',khung=null;
+ for(const x of data){
+  const ngay=String(x.ngay||'Không rõ ngày');
+  if(ngay!==ngayCu){
+   ngayCu=ngay;khung=document.createElement('section');khung.className='ngay';
+   const h=document.createElement('h2');h.textContent=ngay;khung.appendChild(h);box.appendChild(khung);
+  }
+  const p=document.createElement('p');p.className='buoi';
+  p.textContent=String(x.gio||'')+' — '+String(x.cheDo||'')+
+   ' · mức '+String(x.muc??'')+
+   (Number(x.giuGiay)?' · giữ '+Number(x.giuGiay)+' giây':'')+
+   ' · '+Number(x.soLan||0)+'/10 lần · '+String(x.tinhTrang||'');
+  khung.appendChild(p);
+ }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+# Local credentials and generated files
+.env
+.env.*
+!.env.example
+firebase-debug.log*
+.firebase/
+node_modules/
+__pycache__/
+*.pyc
+*.bin
+*.elf
+*.map
+build/
+secrets.*
+credentials.*
