@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bài tập lực tay</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#eaf3f8;color:#173047;margin:0;padding:16px}
+main{max-width:520px;margin:10px auto;background:white;border-radius:18px;padding:22px;
+ box-shadow:0 10px 32px #17304720}
+h1{font-size:25px;margin:0 0 8px}h2{font-size:18px;margin:26px 0 10px}
+#s{color:#587083;min-height:24px}
+#huongDan{font-size:28px;font-weight:bold;text-align:center;padding:20px 8px;margin:16px 0;
+ border-radius:14px;background:#e5f2fa;color:#1367a8}
+#n{font-size:43px;font-weight:bold;color:#1367a8}
+.hang{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:14px 0}
+input,select{width:128px;font-size:18px;padding:8px;border:1px solid #a9c2d2;border-radius:9px;background:white}
+button{border:0;border-radius:9px;background:#1367a8;color:white;padding:11px 14px;
+ font-size:15px;cursor:pointer;margin:5px 3px 0 0}
+button.phu{background:#607789}button:disabled,input:disabled,select:disabled{opacity:.5;cursor:not-allowed}
+#dem{font-size:24px;font-weight:bold}
+.thanh{height:11px;background:#e3edf3;border-radius:8px;overflow:hidden;margin-top:8px}
+#tienDo,#giuTienDo{height:100%;width:0;background:#1a9d72;transition:width .15s}
+#loi{color:#b3262e;min-height:22px}small,#mucDaChon,#luuY{color:#587083}
+#giuHang{display:none}#giuKhung{display:none}
+#lichSu h3{font-size:15px;margin:15px 0 5px;color:#265689}
+#lichSu p{border-bottom:1px solid #e5edf2;padding:6px 0;margin:0;line-height:1.4}
+.cauHinh{border-top:1px solid #dbe6ed;margin-top:22px;padding-top:4px}
+.cauHinh input{width:100%;margin:4px 0 8px}
+.cauHinh label{display:block;font-size:14px}
+#wifiTrangThai,#cloudTrangThai{line-height:1.4;color:#587083}
+</style>
+</head>
+<body>
+<main>
+<h1>Bài tập lực tay</h1>
+<p id="s">Đang kết nối cảm biến...</p>
+<div id="huongDan">Chọn chế độ và bấm Bắt đầu</div>
+<div class="hang"><span>Mức hiện tại (tương đối)</span><span id="n">--</span></div>
+<div class="hang"><label for="cheDo">Chế độ</label>
+ <select id="cheDo" onchange="doiCheDo()">
+  <option value="bop">Bóp rồi nhả</option>
+  <option value="giu">Giữ rồi nhả</option>
+ </select></div>
+<div class="hang"><label for="muc">Mức cần đạt</label>
+ <input id="muc" type="number" min="2" max="100" step="0.5" value="8" inputmode="decimal"></div>
+<div class="hang" id="giuHang"><label for="giuGiay">Giữ trong (giây)</label>
+ <input id="giuGiay" type="number" min="1" max="30" step="1" value="3" inputmode="numeric"></div>
+<div class="hang"><span>Số lần hoàn thành</span><span id="dem">0/10</span></div>
+<div class="thanh"><div id="tienDo"></div></div>
+<div id="giuKhung"><p id="giuChu">Giữ: 0.0 / 3 giây</p>
+ <div class="thanh"><div id="giuTienDo"></div></div></div>
+<p id="mucDaChon"></p><p id="loi"></p>
+<button id="batDau" onclick="batDau()">Bắt đầu bài tập</button>
+<button id="dung" class="phu" onclick="dung()">Dừng</button>
+<button id="tare" class="phu" onclick="datLaiMoc()">Đặt lại mốc 0</button>
+<p><small>Thả tay trước khi bắt đầu hoặc đặt lại mốc 0. Mức hiển thị chưa phải N hay kg.</small></p>
+<h2>Lịch sử tập theo ngày</h2>
+<p id="luuY"><small>Lưu trên trình duyệt điện thoại này; xóa dữ liệu trình duyệt sẽ mất lịch sử.</small></p>
+<div id="lichSu"></div>
+<button class="phu" onclick="xuatCSV()">Xuất CSV</button>
+<section class="cauHinh">
+ <h2>Kết nối Wi-Fi nhà</h2>
+ <p id="wifiTrangThai">Đang kiểm tra kết nối...</p>
+ <label for="wifiSsid">Tên Wi-Fi nhà</label><input id="wifiSsid" autocomplete="off">
+ <label for="wifiPass">Mật khẩu Wi-Fi nhà</label><input id="wifiPass" type="password" autocomplete="new-password">
+ <button onclick="luuWifi()">Kết nối</button>
+ <p><small>Sau khi kết nối, cho điện thoại vào cùng Wi-Fi nhà và mở địa chỉ IP hiện ở trên.</small></p>
+</section>
+<section class="cauHinh">
+ <h2>Đồng bộ cho người nhà</h2>
+ <p id="cloudTrangThai">Đang kiểm tra cấu hình...</p>
+ <div id="dangNhapCloud">
+  <label for="cloudEmail">Email tài khoản gia đình</label><input id="cloudEmail" type="email" autocomplete="username">
+  <label for="cloudPass">Mật khẩu ứng dụng</label><input id="cloudPass" type="password" autocomplete="current-password">
+  <button onclick="dangNhap()">Đăng nhập</button>
+ </div>
+ <button class="phu" onclick="dongBoLichSu()">Đồng bộ ngay</button>
+ <button class="phu" onclick="dangXuat()">Đăng xuất</button>
+ <p><small>Lịch sử vẫn lưu trên điện thoại; chỉ các buổi đã đồng bộ mới hiện từ xa.</small></p>
+</section>
+</main>
+<script>
+const KHOA='lucTayLichSuV1';
+let audioCtx=null,lanDatTruoc=null,dangCapNhat=false,duLieuCu=null;
+let cloud=null,nguoiDungCloud=null,dangDongBo=false,dangKhoiTaoCloud=false;
+function $(id){return document.getElementById(id)}
+function doiCheDo(){$('giuHang').style.display=$('cheDo').value==='giu'?'flex':'none'}
+function docLichSu(){
+ try{let a=JSON.parse(localStorage.getItem(KHOA)||'[]');return Array.isArray(a)?a:[]}
+ catch(e){$('luuY').textContent='Không đọc được lịch sử trên trình duyệt này.';return []}
+}
+function luuLichSu(a){
+ try{localStorage.setItem(KHOA,JSON.stringify(a.slice(-200)))}
+ catch(e){$('luuY').textContent='Không lưu được lịch sử. Hãy kiểm tra dung lượng hoặc chế độ riêng tư.'}
+}
+function ngayBatDau(id){
+ let z=new Date(Number(id));
+ if(!Number.isFinite(z.getTime()))z=new Date();
+ let pad=n=>String(n).padStart(2,'0');
+ return {ngay:z.getFullYear()+'-'+pad(z.getMonth()+1)+'-'+pad(z.getDate()),
+         gio:pad(z.getHours())+':'+pad(z.getMinutes())};
+}
+function ghiNhanBuoi(d,trangThaiRieng){
+ if(!d||!/^\d{12,16}$/.test(d.maBuoi||''))return;
+ let a=docLichSu(),x=a.find(v=>v.id===d.maBuoi),thoiDiem=ngayBatDau(d.maBuoi);
+ let tinhTrang=trangThaiRieng||(d.trangThai===4?'Hoàn thành':'Chưa hoàn tất');
+ if(!x){x={id:d.maBuoi,ngay:thoiDiem.ngay,gio:thoiDiem.gio};a.push(x)}
+ if(x.soLan===d.soLanXong&&x.tinhTrang===tinhTrang)return;
+ x.cheDo=d.cheDo===1?'Giữ rồi nhả':'Bóp rồi nhả';
+ x.muc=Number(d.mucMucTieu).toFixed(1);
+ x.giuGiay=d.cheDo===1?Number(d.giuGiay):0;
+ x.soLan=d.soLanXong;
+ x.tinhTrang=tinhTrang;
+ x.phienBan=(x.phienBan||0)+1;
+ x.daDongBo=false;
+ luuLichSu(a);veLichSu();dongBoLichSu();
+}
+function veLichSu(){
+ let a=docLichSu().sort((x,y)=>y.id.localeCompare(x.id)),box=$('lichSu');
+ box.replaceChildren();
+ if(!a.length){let p=document.createElement('p');p.textContent='Chưa có buổi tập nào.';box.appendChild(p);return}
+ let ngayCu='';
+ for(let x of a){
+  if(x.ngay!==ngayCu){
+   ngayCu=x.ngay;
+   let h=document.createElement('h3');
+   let trongNgay=a.filter(v=>v.ngay===ngayCu);
+   h.textContent=ngayCu+' · '+trongNgay.length+' buổi · '+trongNgay.reduce((s,v)=>s+Number(v.soLan||0),0)+' lần';
+   box.appendChild(h);
+  }
+  let p=document.createElement('p');
+  p.textContent=x.gio+' — '+x.cheDo+' · mức '+x.muc+
+   (x.giuGiay?' · giữ '+x.giuGiay+' giây':'')+
+   ' · '+x.soLan+'/10 · '+x.tinhTrang+
+   (x.daDongBo?' · Đã đồng bộ':' · Chưa đồng bộ');
+  box.appendChild(p);
+ }
+}
+function xuatCSV(){
+ let a=docLichSu();
+ if(!a.length)return;
+ let rows=[['Ngày','Giờ','Chế độ','Mức','Giữ (giây)','Số lần','Trạng thái']];
+ for(let x of a)rows.push([x.ngay,x.gio,x.cheDo,x.muc,x.giuGiay,x.soLan,x.tinhTrang]);
+ let csv='\ufeff'+rows.map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n');
+ let url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+ let link=document.createElement('a');link.href=url;link.download='lich_su_luc_tay.csv';
+ document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+async function batAmThanh(){
+ try{let Audio=window.AudioContext||window.webkitAudioContext;
+  if(!Audio)return;audioCtx=audioCtx||new Audio();await audioCtx.resume()}catch(e){}
+}
+function bip(){
+ if(!audioCtx||audioCtx.state!=='running')return;
+ let t=audioCtx.currentTime,o=audioCtx.createOscillator(),g=audioCtx.createGain();
+ o.type='sine';o.frequency.value=880;
+ g.gain.setValueAtTime(0.001,t);
+ g.gain.exponentialRampToValueAtTime(0.2,t+0.02);
+ g.gain.exponentialRampToValueAtTime(0.001,t+0.23);
+ o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+0.24);
+}
+async function capNhat(){
+ if(dangCapNhat)return;dangCapNhat=true;
+ try{
+  let d=await(await fetch('/data',{cache:'no-store'})).json();
+  let s=$('s'),n=$('n');
+  if(!d.coTinHieu){s.textContent='Không có tín hiệu HX711';n.textContent='--'}
+  else if(!d.daLayMoc){s.textContent='Đang lấy mốc: thả tay, đừng bóp';n.textContent='--'}
+  else{s.textContent='Cảm biến đã sẵn sàng';n.textContent=Number(d.mucLuc).toFixed(1)}
+  let huong=$('huongDan');
+  if(d.trangThai===1){huong.textContent='✊ BÓP ĐẾN MỨC ĐÃ CHỌN';huong.style.background='#e5f2fa'}
+  else if(d.trangThai===2){huong.textContent='✊ GIỮ LỰC';huong.style.background='#fff2d8'}
+  else if(d.trangThai===3){huong.textContent='🖐️ NHẢ TAY';huong.style.background='#e2f6eb'}
+  else if(d.trangThai===4){huong.textContent='✅ HOÀN THÀNH';huong.style.background='#e2f6eb'}
+  else{huong.textContent='Chọn chế độ và bấm Bắt đầu';huong.style.background='#e5f2fa'}
+  $('dem').textContent=d.soLanXong+'/10';
+  $('tienDo').style.width=(d.soLanXong*10)+'%';
+  let dangTap=d.trangThai>=1&&d.trangThai<=3;
+  if(dangTap){
+   $('cheDo').value=d.cheDo===1?'giu':'bop';
+   $('muc').value=d.mucMucTieu;
+   $('giuGiay').value=d.giuGiay;
+   doiCheDo();
+  }
+  $('batDau').disabled=dangTap||!d.coTinHieu||!d.daLayMoc;
+  $('dung').disabled=!dangTap;
+  $('tare').disabled=dangTap;
+  $('muc').disabled=dangTap;
+  $('cheDo').disabled=dangTap;
+  $('giuGiay').disabled=dangTap;
+  $('giuKhung').style.display=d.cheDo===1&&dangTap?'block':'none';
+  let giuDa=Math.min(Number(d.giuDaMs)/1000,Number(d.giuGiay));
+  $('giuChu').textContent='Giữ: '+giuDa.toFixed(1)+' / '+d.giuGiay+' giây';
+  $('giuTienDo').style.width=(d.giuGiay?Math.min(100,giuDa/d.giuGiay*100):0)+'%';
+  $('mucDaChon').textContent=d.trangThai===3?
+   'Nhả về mức '+(d.mucMucTieu-1).toFixed(1)+' hoặc thấp hơn để tính một lần':
+   (dangTap?'Mức đã chọn: '+Number(d.mucMucTieu).toFixed(1):'');
+  if(lanDatTruoc!==null&&d.soLanDat>lanDatTruoc)bip();
+  lanDatTruoc=d.soLanDat;
+  if(d.maBuoi)ghiNhanBuoi(d);
+  duLieuCu=d;
+ }catch(e){$('s').textContent='Mất kết nối với ESP32'}
+ finally{dangCapNhat=false}
+}
+async function batDau(){
+ await batAmThanh();
+ try{
+  let muc=$('muc').value,cheDo=$('cheDo').value,giuGiay=$('giuGiay').value;
+  let id=String(Date.now());
+  let body=new URLSearchParams({muc,cheDo,giuGiay,id});
+  let r=await fetch('/start',{method:'POST',body});
+  $('loi').textContent=r.ok?'':await r.text();
+  if(r.ok){lanDatTruoc=0;await capNhat()}
+ }catch(e){$('loi').textContent='Không kết nối được ESP32'}
+}
+async function dung(){
+ try{
+  let r=await fetch('/stop',{method:'POST'});
+  if(r.ok&&duLieuCu)ghiNhanBuoi(duLieuCu,'Dừng');
+  await capNhat();
+ }catch(e){$('loi').textContent='Không kết nối được ESP32'}
+}
+async function datLaiMoc(){
+ try{await fetch('/tare',{method:'POST'});await capNhat()}
+ catch(e){$('loi').textContent='Không kết nối được ESP32'}
+}
+async function kiemTraWifi(){
+ try{
+  let d=await(await fetch('/wifi-status',{cache:'no-store'})).json();
+  $('wifiTrangThai').textContent=d.connected?
+   'ESP32 đã vào Wi-Fi nhà. Địa chỉ trang tập: http://'+d.ip:
+   'ESP32 chưa vào Wi-Fi nhà. Trang tập vẫn dùng được qua LucTay_ESP32.';
+ }catch(e){$('wifiTrangThai').textContent='Không đọc được trạng thái Wi-Fi.'}
+}
+async function luuWifi(){
+ try{
+  let ssid=$('wifiSsid').value.trim(),pass=$('wifiPass').value;
+  let r=await fetch('/wifi',{method:'POST',body:new URLSearchParams({ssid,pass})});
+  $('wifiTrangThai').textContent=await r.text();
+  $('wifiPass').value='';
+  setTimeout(kiemTraWifi,4000);
+ }catch(e){$('wifiTrangThai').textContent='Không gửi được cấu hình Wi-Fi.'}
+}
+async function khoiTaoCloud(){
+ if(cloud||dangKhoiTaoCloud)return;
+ dangKhoiTaoCloud=true;
+ try{
+  let cfg=await(await fetch('/firebase-config',{cache:'no-store'})).json();
+  if(!cfg.apiKey||!cfg.databaseURL||!cfg.projectId||!cfg.appId){
+   $('cloudTrangThai').textContent='Chưa điền cấu hình Firebase trong code ESP32.';
+   return;
+  }
+  const g='https://www.gstatic.com/firebasejs/13.4.0/';
+  const [appM,authM,dbM]=await Promise.all([
+   import(g+'firebase-app.js'),import(g+'firebase-auth.js'),import(g+'firebase-database.js')
+  ]);
+  const app=appM.initializeApp(cfg);
+  cloud={authM,dbM,auth:authM.getAuth(app),db:dbM.getDatabase(app)};
+  authM.onAuthStateChanged(cloud.auth,u=>{
+   nguoiDungCloud=u;
+   $('dangNhapCloud').style.display=u?'none':'block';
+   $('cloudTrangThai').textContent=u?
+    'Đã đăng nhập: '+u.email+'. Đang đồng bộ lịch sử...':
+    'Chưa đăng nhập tài khoản gia đình.';
+   if(u)dongBoLichSu();
+  });
+ }catch(e){
+  $('cloudTrangThai').textContent='Chưa kết nối được Firebase. Kiểm tra Internet và cấu hình.';
+ }finally{dangKhoiTaoCloud=false}
+}
+async function dangNhap(){
+ if(!cloud){$('cloudTrangThai').textContent='Firebase chưa sẵn sàng.';return}
+ try{
+  await cloud.authM.signInWithEmailAndPassword(
+   cloud.auth,$('cloudEmail').value.trim(),$('cloudPass').value);
+  $('cloudPass').value='';
+ }catch(e){$('cloudTrangThai').textContent='Đăng nhập thất bại. Kiểm tra email và mật khẩu ứng dụng.'}
+}
+async function dangXuat(){
+ if(cloud)await cloud.authM.signOut(cloud.auth);
+}
+async function dongBoLichSu(){
+ if(!cloud||!nguoiDungCloud||dangDongBo)return;
+ dangDongBo=true;
+ try{
+  let a=docLichSu();
+  for(let x of a.filter(v=>!v.daDongBo)){
+   const phienBan=x.phienBan||0;
+   const banGhi={
+    startedAt:Number(x.id),ngay:x.ngay,gio:x.gio,
+    cheDo:x.cheDo,muc:Number(x.muc),giuGiay:Number(x.giuGiay||0),
+    soLan:Number(x.soLan||0),tinhTrang:x.tinhTrang
+   };
+   await cloud.dbM.set(
+    cloud.dbM.ref(cloud.db,'users/'+nguoiDungCloud.uid+'/sessions/'+x.id),banGhi);
+   let moi=docLichSu(),y=moi.find(v=>v.id===x.id);
+   if(y&&(y.phienBan||0)===phienBan){
+    y.daDongBo=true;luuLichSu(moi);veLichSu();
+   }
+  }
+  $('cloudTrangThai').textContent='Đã đồng bộ. Người nhà có thể xem các buổi đã gửi.';
+ }catch(e){
+  $('cloudTrangThai').textContent='Chưa đồng bộ được. Lịch sử vẫn ở điện thoại; sẽ thử lại khi có mạng.';
+ }finally{dangDongBo=false}
+}
+doiCheDo();veLichSu();setInterval(capNhat,150);capNhat();
+kiemTraWifi();setInterval(kiemTraWifi,10000);
+khoiTaoCloud();setInterval(()=>{if(!cloud)khoiTaoCloud();else dongBoLichSu()},10000);
+</script>
+</body>
+</html>
