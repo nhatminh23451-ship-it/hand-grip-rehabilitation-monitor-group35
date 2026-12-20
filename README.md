@@ -51,7 +51,7 @@ the existing sketch.
 ## Phone setup
 
 1. Power the ESP32 and release the grip while its 20-sample baseline is acquired.
-2. On the phone, join **LucTay_ESP32**, password **luctay2026**.
+2. Flash this firmware on the ESP32. On first boot the device generates its setup Wi-Fi key and keeps it across restarts. Send `?` over USB Serial Monitor at 115200 baud in private, then join **LucTay_ESP32** on the phone. If the phone saved an earlier key, forget the network and reconnect. Close the monitor after setup and open a fresh capture before recording measurement evidence.
 3. Open **http://192.168.4.1**, enter the home 2.4 GHz Wi-Fi details and note the
    ESP32 home-network address displayed by the setup page.
 4. Reconnect the phone to that same home Wi-Fi and open the ESP32 address.
