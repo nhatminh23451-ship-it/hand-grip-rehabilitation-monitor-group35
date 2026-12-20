@@ -1,3 +1,4 @@
+#include "setup_access_point.h"
 #include <WiFi.h>
 #include <WebServer.h>
 #include "HX711.h"
@@ -11,7 +12,6 @@ const float SO_DEM_MOI_MUC = 1000.0f;
 const int SO_LAN_MOI_BAI = 10;
 
 const char* TEN_WIFI = "LucTay_ESP32";
-const char* MAT_KHAU = "luctay2026";
 
 HX711 can;
 WebServer web(80);
@@ -226,7 +226,7 @@ void setup() {
   batDauLayMoc();
 
   WiFi.mode(WIFI_AP);
-  if (!WiFi.softAP(TEN_WIFI, MAT_KHAU)) {
+  if (!startSetupAccessPoint(TEN_WIFI)) {
     Serial.println("Khong tao duoc Wi-Fi. Nhan RESET de thu lai.");
   }
   Serial.print("Mo trang: http://");
@@ -250,6 +250,7 @@ void setup() {
 }
 
 void loop() {
+  handleSetupAccessPointSerial();
   web.handleClient();
 
   if (can.is_ready()) {
