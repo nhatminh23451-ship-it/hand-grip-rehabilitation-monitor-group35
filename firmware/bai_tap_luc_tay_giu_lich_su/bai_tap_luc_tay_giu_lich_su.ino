@@ -1,3 +1,4 @@
+#include "setup_access_point.h"
 #include <WiFi.h>
 #include <WebServer.h>
 #include <Preferences.h>
@@ -12,7 +13,6 @@ const float SO_DEM_MOI_MUC = 1000.0f;
 const int SO_LAN_MOI_BAI = 10;
 
 const char* TEN_WIFI = "LucTay_ESP32";
-const char* MAT_KHAU = "luctay2026";
 
 // Dien cau hinh Web app va Realtime Database sau khi tao du an Firebase.
 // Day la thong tin cong khai cua ung dung, KHONG dien mat khau tai khoan.
@@ -514,7 +514,7 @@ void setup() {
   tenWifiNha = cauHinh.getString("ssid", "");
   matKhauWifiNha = cauHinh.getString("pass", "");
   WiFi.mode(WIFI_AP_STA);
-  if (!WiFi.softAP(TEN_WIFI, MAT_KHAU)) {
+  if (!startSetupAccessPoint(TEN_WIFI)) {
     Serial.println("Khong tao duoc Wi-Fi. Nhan RESET de thu lai.");
   }
   if (tenWifiNha.length()) {
@@ -577,6 +577,7 @@ void setup() {
 }
 
 void loop() {
+  handleSetupAccessPointSerial();
   web.handleClient();
 
   if (can.is_ready()) {
